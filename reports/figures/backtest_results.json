@@ -1,0 +1,98 @@
+{
+  "dataset_version": "esa-kelvins-v1",
+  "model_version": "lgbm-v1-1.0.0",
+  "total_test_events": 365,
+  "dangerous_events_count": 61,
+  "baseline": {
+    "total_events": 365,
+    "dangerous_events": 61,
+    "benign_events": 304,
+    "missed_dangerous": 3,
+    "unnecessary_manoeuvres": 5,
+    "correct_actions": 58,
+    "correct_waits": 299,
+    "precision": 0.9206349206349206,
+    "recall": 0.9508196721311475,
+    "brier_score": 0.025,
+    "estimated_fuel_spent": 63.0,
+    "fuel_saved_vs_baseline": 0.0
+  },
+  "model": {
+    "total_events": 365,
+    "dangerous_events": 61,
+    "benign_events": 304,
+    "missed_dangerous": 2,
+    "unnecessary_manoeuvres": 15,
+    "correct_actions": 59,
+    "correct_waits": 289,
+    "precision": 0.7972972972972973,
+    "recall": 0.9672131147540983,
+    "brier_score": 0.0256,
+    "estimated_fuel_spent": 74.0,
+    "fuel_saved_vs_baseline": 0.0
+  },
+  "fuel_saving_ci_95": [
+    -16.0,
+    -5.0
+  ],
+  "missed_dangerous_ci_95": [
+    0,
+    6
+  ],
+  "tradeoff_curve": [
+    {
+      "threshold": 0.1,
+      "missed_dangerous": 2,
+      "unnecessary_manoeuvres": 21,
+      "fuel_spent": 80.0
+    },
+    {
+      "threshold": 0.2,
+      "missed_dangerous": 2,
+      "unnecessary_manoeuvres": 15,
+      "fuel_spent": 74.0
+    },
+    {
+      "threshold": 0.3,
+      "missed_dangerous": 2,
+      "unnecessary_manoeuvres": 12,
+      "fuel_spent": 71.0
+    },
+    {
+      "threshold": 0.4,
+      "missed_dangerous": 2,
+      "unnecessary_manoeuvres": 11,
+      "fuel_spent": 70.0
+    },
+    {
+      "threshold": 0.5,
+      "missed_dangerous": 2,
+      "unnecessary_manoeuvres": 10,
+      "fuel_spent": 69.0
+    },
+    {
+      "threshold": 0.6,
+      "missed_dangerous": 3,
+      "unnecessary_manoeuvres": 7,
+      "fuel_spent": 65.0
+    },
+    {
+      "threshold": 0.7,
+      "missed_dangerous": 4,
+      "unnecessary_manoeuvres": 7,
+      "fuel_spent": 64.0
+    },
+    {
+      "threshold": 0.8,
+      "missed_dangerous": 5,
+      "unnecessary_manoeuvres": 5,
+      "fuel_spent": 61.0
+    },
+    {
+      "threshold": 0.9,
+      "missed_dangerous": 13,
+      "unnecessary_manoeuvres": 3,
+      "fuel_spent": 51.0
+    }
+  ]
+}

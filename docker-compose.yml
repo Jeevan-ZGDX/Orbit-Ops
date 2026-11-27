@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: maneuvergate-db
+    environment:
+      POSTGRES_USER: mg
+      POSTGRES_PASSWORD: mg
+      POSTGRES_DB: mg
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mg -d mg"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: maneuvergate-api
+    environment:
+      - DATABASE_URL=postgresql+psycopg://mg:mg@db:5432/mg
+      - CDM_DATASET_PATH=/app/data/raw/esa_cdm_dataset.csv
+      - DATASET_VERSION=cdm-v1
+      - API_BASE_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:3000
+      - COST_FUEL_VALUE=1.0
+      - COST_SATELLITE_VALUE=1000.0
+      - DATA_STALE_HOURS=12
+      - LOG_LEVEL=INFO
+      - MODEL_DIR=/app/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/api/v1/health\")'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: maneuvergate-web
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
