@@ -73,7 +73,7 @@ async def custom_http_exception_handler(request: Request, exc: StarletteHTTPExce
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Handle 422 request validation errors with standard error shape."""
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "error": {
                 "code": "VALIDATION_ERROR",

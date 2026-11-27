@@ -1,6 +1,7 @@
 """Database engine and session management for sync and async execution."""
 
 from collections.abc import AsyncGenerator
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -12,6 +13,12 @@ from mg_db.models import Base
 settings = get_settings()
 
 db_url = settings.DATABASE_URL
+
+# Ensure SQLite directory exists if file-based
+if "sqlite" in db_url:
+    raw_file = db_url.split("///")[-1]
+    if raw_file and not raw_file.startswith(":memory:"):
+        Path(raw_file).parent.mkdir(parents=True, exist_ok=True)
 
 # Async URL conversion
 if db_url.startswith("sqlite:///"):

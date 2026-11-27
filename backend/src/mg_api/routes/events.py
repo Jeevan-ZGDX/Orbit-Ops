@@ -470,7 +470,7 @@ async def record_operator_action(
     # Override requires reason (Rule 14.4)
     if req.action == "OVERRIDE" and (not req.reason or len(req.reason.strip()) < 5):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={
                 "error": {
                     "code": "OVERRIDE_REASON_REQUIRED",

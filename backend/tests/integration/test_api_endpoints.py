@@ -1,15 +1,65 @@
 """Integration tests for all FastAPI backend routes."""
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 
 from mg_api.main import app
-from mg_db.session import init_db
+from mg_db.models import CDMDB, DatasetVersionDB, EventDB
+from mg_db.session import AsyncSessionLocal, init_db
 
 
 @pytest.fixture(autouse=True)
 async def setup_db():
     await init_db()
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(select(EventDB).limit(1))
+        event = result.scalars().first()
+        if not event:
+            ds = DatasetVersionDB(
+                id="test-ds-v1",
+                name="Test Dataset",
+                sha256="test-hash",
+            )
+            session.add(ds)
+            await session.flush()
+
+            now = datetime.now(UTC)
+            tca = now + timedelta(days=5)
+            ev = EventDB(
+                event_id="TEST-EV-01",
+                mission_id="SAT-01",
+                object_type="DEBRIS",
+                tca=tca,
+                dataset_version_id=ds.id,
+            )
+            session.add(ev)
+            await session.flush()
+
+            cdm1 = CDMDB(
+                cdm_id="CDM-TEST-01",
+                event_id=ev.event_id,
+                creation_time=now - timedelta(days=1),
+                time_to_tca=6.0,
+                miss_distance=850.0,
+                relative_speed=14200.0,
+                risk=-5.2,
+                payload={"time_to_tca": 6.0, "miss_distance": 850.0, "risk": -5.2},
+            )
+            cdm2 = CDMDB(
+                cdm_id="CDM-TEST-02",
+                event_id=ev.event_id,
+                creation_time=now,
+                time_to_tca=5.0,
+                miss_distance=420.0,
+                relative_speed=14200.0,
+                risk=-4.8,
+                payload={"time_to_tca": 5.0, "miss_distance": 420.0, "risk": -4.8},
+            )
+            session.add_all([cdm1, cdm2])
+            await session.commit()
 
 
 @pytest.mark.asyncio

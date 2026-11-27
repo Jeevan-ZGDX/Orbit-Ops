@@ -1,8 +1,12 @@
 """Configuration settings for ManeuverGate."""
 
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -40,6 +44,24 @@ class Settings(BaseSettings):
     REPORTS_DIR: str = "reports"
     PROCESSED_DATA_DIR: str = "data/processed"
     LOG_LEVEL: str = "INFO"
+
+    @field_validator("DATABASE_URL", mode="after")
+    @classmethod
+    def normalize_sqlite_url(cls, v: str) -> str:
+        if "sqlite" in v and "///data/" in v:
+            root_db = REPO_ROOT / "data" / v.split("///data/")[-1]
+            if root_db.exists():
+                driver = v.split(":///")[0]
+                return f"{driver}:///{root_db.as_posix()}"
+        return v
+
+    @field_validator("MODEL_DIR", mode="after")
+    @classmethod
+    def normalize_model_dir(cls, v: str) -> str:
+        root_models = REPO_ROOT / v
+        if root_models.exists() and not Path(v).is_absolute() and not Path(v).exists():
+            return root_models.as_posix()
+        return v
 
 
 @lru_cache

@@ -26,6 +26,7 @@ wheels/
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+*.tsbuildinfo
 
 # Data and artifacts
 data/processed/
@@ -33,6 +34,9 @@ data/*.db
 data/*.db-journal
 data/*.db-wal
 data/*.db-shm
+backend/data/
+backend/models/
+backend/reports/
 
 # OS & Environment
 .env
